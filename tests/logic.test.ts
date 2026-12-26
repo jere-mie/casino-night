@@ -61,13 +61,30 @@ test("pass line and side bets", () => {
   assert.match(diceResult("Doubles", [6, 6]).label, /Win/);
   assert.match(diceResult("Custom Dice", [4, 5, 1, 2]).label, /2 of 4/);
 });
+test("Plinko distinguishes direct impacts from clear edge drops", (t) => {
+  // Zero horizontal speed. Aim at the first peg, then just outside every peg.
+  for (const x of [250, 16]) {
+    const draws = [x === 250 ? 500 : 0, 1000];
+    const stub = t.mock.method(
+      crypto,
+      "getRandomValues",
+      (values: Uint32Array) => values.fill(draws.shift() ?? 1),
+    );
+    const { path } = simulate(6, x);
+    stub.mock.restore();
+    assert.equal(
+      path.some((p) => p.hit),
+      x === 250,
+    );
+    assert.equal(path.at(-1)!.y, floor(6) - 9);
+  }
+});
 test("Plinko lands inside the reported slot", () => {
   for (const rows of [6, 10, 15])
     for (const x of [16, 185, 250, 484]) {
       const { path, slot } = simulate(rows, x);
       assert.equal(path.at(-1)!.y, floor(rows) - 9);
       assert.equal(Math.floor(path.at(-1)!.x / 50), slot);
-      assert.ok(path.some((p) => p.hit));
       assert.ok(slot >= 0 && slot <= 9);
     }
 });
