@@ -461,6 +461,8 @@ details {
 .pocket {
   display: inline-grid;
   place-items: center;
+  font-variant-numeric: lining-nums;
+  line-height: 1;
   border: 1px solid #f9d38c99;
   border-radius: 50%;
   width: 2em;
