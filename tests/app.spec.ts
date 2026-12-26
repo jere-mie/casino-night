@@ -1,0 +1,227 @@
+import { test, expect } from "@playwright/test";
+import { european, mod } from "../src/logic";
+for (const width of [1366, 390])
+  test("party session at " + width, async ({ page, context }, info) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (m) => {
+      if (m.type() === "error") errors.push(m.text());
+    });
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 768 });
+    await page.goto("./");
+    const shot = async (id: string) =>
+      page.screenshot({ path: info.outputPath(id + ".png"), fullPage: true });
+    const button = (title: string) => page.getByTitle(title, { exact: true });
+    const key = (s: string) => page.keyboard.press(s);
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+    await shot("home");
+    await button("Mute").click();
+    await button("Settings").click();
+    const sliders = page.locator("dialog input[type=range]");
+    await sliders.first().focus();
+    await key("Home");
+    await key("ArrowRight");
+    await sliders.nth(1).focus();
+    await key("Home");
+    await key("ArrowRight");
+    await sliders.nth(2).focus();
+    await key("End");
+    await sliders.nth(3).focus();
+    await key("End");
+    await key("Escape");
+    await page.reload();
+    await button("Unmute").click();
+    await button("Settings").click();
+    await expect(sliders.first()).toHaveValue("1");
+    await expect(sliders.nth(1)).toHaveValue("1");
+    await expect(sliders.nth(2)).toHaveValue("100");
+    await sliders.first().focus();
+    await key("End");
+    await sliders.nth(1).focus();
+    await key("End");
+    await key("Escape");
+    await button("Scoreboard").click();
+    await page.getByPlaceholder("Player name").fill("Jo");
+    await page.getByText("Add player").click();
+    await page.getByText("+", { exact: true }).click();
+    await expect(page.locator("dialog b")).toHaveText("105");
+    await page.getByText("Undo adjustment").click();
+    await expect(page.locator("dialog b")).toHaveText("100");
+    await key("Escape");
+    await button("TV mode").click();
+    await key("f");
+    await expect
+      .poll(() => page.evaluate(() => !!document.fullscreenElement))
+      .toBeTruthy();
+    await key("f");
+    await button("TV mode").click();
+    await context.setOffline(true);
+    await page.reload();
+    for (const [i, id] of [
+      "roulette",
+      "horses",
+      "dice",
+      "plinko",
+      "prize",
+    ].entries()) {
+      await page.locator(".cards a").nth(i).click();
+      const play = page.locator("[data-play]");
+      await expect(play).toBeEnabled();
+      await key("Space");
+      await expect(play).toBeDisabled();
+      if (i === 0) {
+        await key("m");
+        await expect(button("Unmute")).toBeVisible();
+        await key("m");
+      }
+      if (i === 1) await page.waitForTimeout(4500);
+      if (i === 3 || i === 1) await shot(id + "-mid");
+      await expect(play).toBeEnabled({ timeout: 20000 });
+      await expect(page.locator(".history span").first()).toBeAttached();
+      await shot(id);
+      expect(
+        await page.evaluate(() => document.body.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+      const result = await page
+        .locator(".history span")
+        .first()
+        .textContent()
+        .catch(() => null);
+      if (i === 0) {
+        const win = await page.locator(".result .pocket").innerText();
+        const angle = await page
+          .locator(".stage svg>g")
+          .first()
+          .getAttribute("transform");
+        expect(
+          Math.round((mod(-Number(angle!.slice(7, -1))) * 37) / 360) % 37,
+        ).toBe(european.indexOf(win));
+        expect(result).toBe(win);
+      }
+      if (i === 1) {
+        const positions = await page
+          .locator("[data-horse]")
+          .evaluateAll((els) =>
+            els.map((e) =>
+              Number(e.getAttribute("transform")!.split(" ")[0].slice(10)),
+            ),
+          );
+        expect(result?.split(" › ")[0]).toBe(
+          [
+            "Copper King",
+            "Midnight",
+            "Rocket Run",
+            "Silver Star",
+            "Wild Clover",
+            "Red Baron",
+          ][positions.indexOf(Math.max(...positions))],
+        );
+      }
+      if (i === 2) {
+        for (const v of await page.locator(".cube").all()) {
+          const value = Number((await v.getAttribute("aria-label"))!.slice(4));
+          const face = await v
+            .locator(".face")
+            .nth(value - 1)
+            .evaluate((el) => {
+              const m = new DOMMatrix(
+                getComputedStyle(el.parentElement!).transform,
+              ).multiply(new DOMMatrix(getComputedStyle(el).transform));
+              return m.m33;
+            });
+          expect(face).toBeCloseTo(1);
+        }
+      }
+      if (i === 3)
+        expect(
+          await page.locator('rect[fill="#ffda79"] + text').textContent(),
+        ).toBe(result);
+      if (i === 4) {
+        const angle = await page
+          .locator(".stage svg>g")
+          .first()
+          .getAttribute("transform");
+        expect(
+          await page
+            .locator(".stage g text")
+            .nth(Math.floor(mod(-Number(angle!.slice(7, -1))) / 60))
+            .textContent(),
+        ).toBe(result);
+      }
+      await key("h");
+      await expect(page.locator(".cards")).toBeVisible();
+    }
+    expect(errors).toEqual([]);
+  });
+
+test("TV, reduced motion, variants and persistence", async ({ page }, info) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./#/roulette");
+  await page.getByTitle("TV mode").click();
+  await page.getByLabel("Wheel type").selectOption("1");
+  await page.locator("[data-play]").click();
+  await expect(page.locator(".result .pocket")).toBeVisible();
+  await page.waitForTimeout(4000);
+  await expect(page.locator("body")).toHaveClass(/idle/);
+  await page.screenshot({ path: info.outputPath("tv.png") });
+  await page.keyboard.press("h");
+  await page.locator(".cards a").nth(0).click();
+  await expect(page.locator(".history span")).toHaveCount(1);
+  await page.keyboard.press("h");
+  await page.locator(".cards a").nth(2).click();
+  for (let m = 0; m < 6; m++) {
+    await page.getByLabel("Game mode").selectOption(String(m));
+    await page.locator("[data-play]").click();
+    await expect(page.locator(".history span")).toHaveCount(m + 1);
+  }
+  await page.keyboard.press("h");
+  await page.locator(".cards a").nth(3).click();
+  await page.getByText("Drop 5 balls").click();
+  await expect(page.locator(".history span")).toHaveCount(5);
+  await page.keyboard.press("h");
+  await page.locator(".cards a").nth(4).click();
+  await page.getByLabel("Winner policy").selectOption("Elimination");
+  await page.getByText("Equal probability").click();
+  await page.getByLabel("Weight").first().fill("8");
+  await page.locator("[data-play]").click();
+  await expect(page.locator("[data-play]")).toContainText("Remove");
+  await page.locator("[data-play]").click();
+  await expect(page.getByLabel("Weight")).toHaveCount(5);
+});
+
+test("mute silences active Web Audio buses and restores levels", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const gains: GainNode[] = [];
+    Object.assign(window, { gains });
+    const original = AudioContext.prototype.createGain;
+    AudioContext.prototype.createGain = function () {
+      const node = original.call(this);
+      gains.push(node);
+      return node;
+    };
+  });
+  await page.goto("./#/roulette");
+  const levels = () =>
+    page.evaluate(() =>
+      (window as Window & typeof globalThis & { gains: GainNode[] }).gains
+        .slice(0, 2)
+        .map((n) => n.gain.value),
+    );
+  expect(await levels()).toEqual([]);
+  await page.getByTitle("Settings").click();
+  await page.locator("dialog input[type=range]").nth(2).focus();
+  await page.keyboard.press("End");
+  await page.keyboard.press("Escape");
+  await page.locator("[data-play]").click();
+  await expect.poll(levels).toEqual([expect.any(Number), expect.any(Number)]);
+  const current = await levels();
+  expect(current[0]).toBeCloseTo(0.525);
+  expect(current[1]).toBeCloseTo(0.168);
+  await page.keyboard.press("m");
+  await expect.poll(levels).toEqual([0, 0]);
+  await page.keyboard.press("m");
+  await expect.poll(levels).toEqual(current);
+});
