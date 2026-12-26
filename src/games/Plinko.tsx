@@ -5,6 +5,7 @@ import {
   Toggle,
   Range,
   saved,
+  useTiming,
   useRound,
   History,
   useAuto,
@@ -29,6 +30,7 @@ export default function Plinko() {
     balls = useRef<SVGGElement>(null),
     boxes = useRef<SVGGElement>(null);
   useAuto(auto && !busy && slots.every((s) => s.trim()), 1.5, () => drop(num));
+  const pace = useTiming(3, "Drop speed", 1, 0.5, 3, 0.25, busy, "×");
   function drop(n: number) {
     if (slots.some((s) => !s.trim())) return;
     const batch = Array.from({ length: n }, () => simulate(rows, pos)),
@@ -36,7 +38,7 @@ export default function Plinko() {
     const last = batch.map(() => -1);
     show([]);
     run(
-      duration / 180,
+      duration / (180 * pace.value),
       (t) => {
         const tick = Math.floor(t * duration);
         batch.forEach(({ path, slot }, i) => {
@@ -143,6 +145,7 @@ export default function Plinko() {
               </div>
             </details>
           </fieldset>
+          {pace.control}
           <History busy={busy} items={hist} clear={() => save([])} />
         </>
       }

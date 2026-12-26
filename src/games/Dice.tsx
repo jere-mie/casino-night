@@ -1,5 +1,13 @@
 import { useRef, useState, type CSSProperties } from "react";
-import { Action, Table, Range, History, saved, useRound } from "../shared";
+import {
+  Action,
+  Table,
+  Range,
+  History,
+  saved,
+  useTiming,
+  useRound,
+} from "../shared";
 import { random, diceResult } from "../logic";
 import { audio } from "../audio";
 const modes = [
@@ -43,12 +51,13 @@ export default function Dice() {
   const n = [num, 2, 3, 2, 2, num][mode],
     label = modes[mode];
   const [message, display] = useState("");
+  const pace = useTiming(2, "Roll duration", 2, 0.5, 8, 0.5, busy);
   function roll() {
     const v = Array.from({ length: n }, () => random(6) + 1),
       result = diceResult(label, v, point, target);
     let beat = -1;
     run(
-      2,
+      pace.value,
       (t) => {
         const progress = 1 - (1 - t) ** 2;
         const contact = Math.floor(progress * 4);
@@ -141,6 +150,7 @@ export default function Dice() {
             )}
             <p>{instructions[mode]}</p>
           </fieldset>
+          {pace.control}
           <History busy={busy} items={hist} clear={() => save([])} />
         </>
       }

@@ -17,7 +17,7 @@ import "@fontsource-variable/dm-sans";
 import "@fontsource/cormorant-garamond/latin-700.css";
 import "./style.css";
 import "./tables.css";
-import { games, rules, shortcuts } from "./data";
+import { games, rules, shortcuts, gameId } from "./data";
 import { Pref, saved, defaults } from "./shared";
 import { audio } from "./audio";
 import { Preferences, Scoreboard, useDisplay } from "./panels";
@@ -34,21 +34,20 @@ const components = [
   lazy(() => import("./games/Numbers")),
   lazy(() => import("./games/Cards")),
   lazy(() => import("./games/Drop")),
-  lazy(() => import("./games/Horses")),
   lazy(() => import("./games/Numbers")),
   lazy(() => import("./games/Slots")),
   lazy(() => import("./games/Slots")),
 ];
 function route() {
+  if (location.hash === "#/dogs") return 1;
   return games.findIndex(([id]) => location.hash === "#/" + id);
 }
 const groups = {
   All: games.map((_, i) => i),
-  Tables: [0, 2, 3, 4],
+  Tables: [0, 1, 2, 3, 4],
   Cards: [5, 6, 7, 8, 10],
-  Racing: [1, 12],
-  Draws: [9, 13, 11],
-  Slots: [14, 15],
+  Draws: [9, 12, 11],
+  Slots: [13, 14],
 };
 function Lobby({
   group,
@@ -76,7 +75,10 @@ function Lobby({
           ([id, name, desc], i) =>
             groups[group].includes(i) && (
               <a href={"#/" + id} key={id}>
-                <img src={import.meta.env.BASE_URL + i + ".webp"} alt="" />
+                <img
+                  src={import.meta.env.BASE_URL + gameId(i) + ".webp"}
+                  alt=""
+                />
                 <div className="caption">
                   <div>
                     <h2>{name}</h2>
@@ -103,7 +105,10 @@ function App() {
     [p, set] = saved("prefs", defaults, (stored) => ({
       ...defaults,
       ...stored,
-      games: games.map((_, i) => stored.games?.[i] ?? true),
+      games: games.map(
+        (_, i) =>
+          stored.games?.[stored.games.length === 16 ? gameId(i) : i] ?? true,
+      ),
     })),
     [version, reset] = useState(0),
     [full, screen] = useState(false);
@@ -124,10 +129,14 @@ function App() {
     if (
       Game &&
       confirm(
-        "Clear this game’s history and restart? Your preferences and scoreboard will stay.",
+        (gameId(idx) >= 14
+          ? "Clear this game’s history and any unused free spins?"
+          : "Clear this game’s history and restart?") +
+          " Your preferences and scoreboard will stay.",
       )
     ) {
-      localStorage.removeItem("cn:h" + idx);
+      localStorage.removeItem("cn:h" + gameId(idx));
+      localStorage.removeItem("cn:slotBonus" + gameId(idx));
       reset((v) => v + 1);
       audio.stop();
     }
@@ -250,7 +259,7 @@ function App() {
               <button onClick={() => open("Game rules")}>Rules</button>
             </div>
             <Suspense fallback={<p>Dealing…</p>}>
-              <Game key={idx + "-" + version} index={idx} />
+              <Game key={idx + "-" + version} index={gameId(idx)} />
             </Suspense>
           </main>
         ) : (

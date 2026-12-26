@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Action, Table, saved, History, useRound } from "../shared";
+import { Action, Table, saved, History, useTiming, useRound } from "../shared";
 import { random } from "../logic";
 import { audio } from "../audio";
 const empty = [0, 0, 0, 0];
@@ -10,10 +10,11 @@ export default function Drop() {
     [door, open] = useState(-1),
     [denom, amount] = useState(10),
     [history, save] = saved<string[]>("h11", []);
-  const { busy, count, run } = useRound();
+  const { busy, count, run, p } = useRound();
   const remaining = chips - alloc.reduce((a, b) => a + b),
     revealed = door >= 0,
     over = revealed && (round === 5 || !chips);
+  const pace = useTiming(11, "Reveal duration", 2.6, 0.6, 8, 0.2, busy);
   function drop() {
     if (revealed) {
       split(empty);
@@ -26,7 +27,7 @@ export default function Drop() {
       left = chips - alloc[target];
     let tick = -1;
     run(
-      2.6,
+      pace.value,
       (t) => {
         if (t < 0.7 && Math.floor(t * 9) !== tick) {
           tick = Math.floor(t * 9);
@@ -116,6 +117,7 @@ export default function Drop() {
               </button>
             </>
           )}
+          {pace.control}
           <History busy={busy} items={history} clear={() => save([])} />
         </>
       }
@@ -126,7 +128,13 @@ export default function Drop() {
           {alloc.map((v, i) => (
             <div key={i}>
               <div className={"door " + (door === i ? "open" : "")}>
-                <div>
+                <div
+                  style={{
+                    transitionDuration: p.reduced
+                      ? "0s"
+                      : Math.min(0.56, (pace.value * 0.29) / p.speed) + "s",
+                  }}
+                >
                   <small>Door {i + 1}</small>
                   <strong>{v}</strong>
                 </div>

@@ -9,6 +9,7 @@ import {
   Toggle,
   saved,
   useAuto,
+  useTiming,
   useRound,
 } from "../shared";
 import { audio } from "../audio";
@@ -31,13 +32,22 @@ export default function Numbers({ index }: { index: number }) {
   const hits = picks.filter((v) => drawn.includes(v));
   const latest = drawn.at(-1);
   const name = (n: number) => (bingo ? callName(n) : String(n));
+  const pace = useTiming(
+    index,
+    "Draw duration",
+    bingo ? 1.25 : 13,
+    bingo ? 0.25 : 2,
+    bingo ? 6 : 45,
+    bingo ? 0.25 : 1,
+    busy,
+  );
   function draw() {
     const deck = bingo && pool.length ? pool : shuffle(total).map((i) => i + 1);
     const batch = deck.slice(0, bingo ? 1 : 20);
     let step = 0;
     if (!bingo) set([]);
     run(
-      bingo ? 1.25 : 13,
+      pace.value,
       (t) => {
         const n = Math.min(batch.length, Math.floor(t * (batch.length + 0.25)));
         if (n !== step) {
@@ -155,6 +165,7 @@ export default function Numbers({ index }: { index: number }) {
           >
             Print 4 {bingo ? "cards" : "tickets"}
           </button>
+          {pace.control}
           <History busy={busy} items={history} clear={() => save([])} />
         </>
       }

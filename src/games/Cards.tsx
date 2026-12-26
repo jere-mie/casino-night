@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Action, Table, History, saved, useRound } from "../shared";
+import { Action, Table, History, saved, useTiming, useRound } from "../shared";
 import {
   baccarat,
   baccaratValue,
@@ -141,6 +141,15 @@ export default function Cards({ index }: { index: number }) {
     solo = bj && only,
     hi = index === 7,
     bac = index === 5;
+  const pace = useTiming(
+    index,
+    "Seconds per card",
+    0.46,
+    0.16,
+    1.46,
+    0.05,
+    busy,
+  );
   function finish(text: string, h: Hands) {
     say(text);
     setTurn("ready");
@@ -269,7 +278,7 @@ export default function Cards({ index }: { index: number }) {
     }
     let previous = -1;
     run(
-      0.46 * frames.length + 0.18,
+      pace.value * frames.length + 0.18,
       (t) => {
         const step = Math.min(
           frames.length - 1,
@@ -418,6 +427,7 @@ export default function Cards({ index }: { index: number }) {
               ? "Use your own deck for physical hands. Reveal the dealer when everyone stands."
               : hint}
           </p>
+          {pace.control}
           <History busy={busy} items={history} clear={() => save([])} />
         </>
       }

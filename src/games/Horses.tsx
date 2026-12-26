@@ -21,22 +21,13 @@ const horseNames = [
 ];
 const card = () => colors.map(() => random(21) + 8);
 
-const dogNames = [
-  "Ember",
-  "Flashpoint",
-  "Scout",
-  "Snowdrop",
-  "Bandit",
-  "Honey",
-];
-export default function Horses({ index }: { index: number }) {
-  const dog = index === 12,
-    names = dog ? dogNames : horseNames;
+export default function Horses() {
+  const names = horseNames;
   const [reset, setReset] = useState(0);
-  const [horses, edit] = saved(dog ? "dogNames" : "names", names),
-    [weights, set] = saved(dog ? "dogWeights" : "card", useState(card)[0]),
-    [time, speed] = saved(dog ? "sprint" : "race", dog ? 9 : 15),
-    [hist, save] = saved<string[]>("h" + index, []),
+  const [horses, edit] = saved("names", names),
+    [weights, set] = saved("card", useState(card)[0]),
+    [time, speed] = saved("race", 15),
+    [hist, save] = saved<string[]>("h1", []),
     [rank, show] = useState<number[]>([]);
   const { busy, count, run, p } = useRound(),
     track = useRef<SVGSVGElement>(null);
@@ -76,8 +67,7 @@ export default function Horses({ index }: { index: number }) {
         if (Math.floor(t * time * 5) > beat) {
           beat = Math.floor(t * time * 5);
           if (t < 1) {
-            if (dog) audio.paws();
-            else audio.hooves(beat);
+            audio.hooves(beat);
           }
         }
         const camera = Math.min(t / 0.78, 1) * 2400;
@@ -118,7 +108,7 @@ export default function Horses({ index }: { index: number }) {
             696 * u +
             Math.sin(Math.min(1, u) * Math.PI) *
               (Math.sin(t * 12 + phase) * 60 + Math.cos(phase + t * 21) * 21);
-          const stride = t * time * (dog ? 21 : 16) + phase;
+          const stride = t * time * 16 + phase;
           dust.setAttribute(
             "transform",
             "translate(" +
@@ -133,8 +123,7 @@ export default function Horses({ index }: { index: number }) {
             `translate(${x} ${88 + i * 70 - 4 * Math.abs(Math.sin(stride))})`,
           );
           legs.forEach((leg, j) => {
-            const wave =
-              stride + (j % 2) * (dog ? 1.1 : 1.95) + (j < 2 ? 0 : Math.PI);
+            const wave = stride + (j % 2) * 1.95 + (j < 2 ? 0 : Math.PI);
             leg.lastElementChild!.setAttribute(
               "transform",
               "rotate(" +
@@ -145,7 +134,7 @@ export default function Horses({ index }: { index: number }) {
             );
             leg.setAttribute(
               "transform",
-              `rotate(${Math.sin(wave) * (dog ? 67 : 49)} ${j < 2 ? -61 : -29} -23)`,
+              `rotate(${Math.sin(wave) * 49} ${j < 2 ? -61 : -29} -23)`,
             );
           });
         });
@@ -208,11 +197,11 @@ export default function Horses({ index }: { index: number }) {
               set={speed}
             />
             <details>
-              <summary>Edit {dog ? "dog" : "horse"} names</summary>
+              <summary>Edit horse names</summary>
               {horses.map((n, i) => (
                 <input
                   key={i}
-                  aria-label={(dog ? "Dog " : "Horse ") + (i + 1)}
+                  aria-label={"Horse " + (i + 1)}
                   maxLength={20}
                   value={n}
                   onChange={(e) => {
@@ -330,7 +319,7 @@ export default function Horses({ index }: { index: number }) {
         </g>
         {names.map((_, i) => (
           <g key={i} data-horse="" transform={`translate(104 ${88 + i * 70})`}>
-            <Runner i={i} dog={dog} silk={colors[i]} />
+            <Runner i={i} silk={colors[i]} />
           </g>
         ))}
         <g id="doors">

@@ -1,0 +1,490 @@
+/* Cabinet geometry is shared by the reels, their masks and the win overlay. */
+.stage:has(.machine) {
+  min-height: 0;
+  position: sticky;
+  top: 1rem;
+}
+.machine {
+  text-align: center;
+  --metal: linear-gradient(
+    122deg,
+    #88511e,
+    #f9d88a 13%,
+    #9e6728 26%,
+    #fce5a9 48%,
+    #b98131 67%,
+    #ffdf96 86%,
+    #87542b
+  );
+  --enamel: #0b493c;
+  --dark: #041e1a;
+  border: clamp(5px, 0.65vw, 16px) solid transparent;
+  border-radius: 2.4em;
+  background:
+    radial-gradient(ellipse at top, var(--enamel), var(--dark) 76%) padding-box,
+    var(--metal) border-box;
+  padding: 1em 1.4em 1.2em;
+  box-shadow:
+    0 0.8em 2em #0007,
+    inset 0 0 0 2px #381c08,
+    inset 0 0 1.1em #000b;
+}
+.stage .machine.bonusRound {
+  --enamel: #672d68;
+  --dark: #250d32;
+  box-shadow:
+    0 0 1.7em #f0ab494a,
+    inset 0 0 1.1em #000b;
+}
+
+.spinning .strip {
+  will-change: transform;
+}
+.slotResult.result {
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 1.4em;
+  font-variant-numeric: tabular-nums;
+}
+.net {
+  display: flex;
+  justify-content: space-between;
+  color: #e2d2ad;
+  font-size: 0.95em;
+}
+.machine.club {
+  --enamel: #a52c2d;
+  --dark: #480e18;
+}
+.machine:before,
+.machine:after {
+  content: "";
+  position: absolute;
+  top: 16%;
+  bottom: 16%;
+  width: 0.8em;
+  background: radial-gradient(
+      circle,
+      #fff6cf 7%,
+      #eca746 23%,
+      #ff91393b 39%,
+      transparent 67%
+    )
+    center/100% 1.32em;
+}
+.machine:before {
+  left: 0.28em;
+}
+.machine:after {
+  right: 0.28em;
+}
+.marquee {
+  font: 700 8cqw var(--serif);
+  color: #ffe0a0;
+  text-shadow: 0 0.06em 0.05em #361108;
+  margin: 0 0 0.18em;
+
+  line-height: 1.12;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3cqw;
+  letter-spacing: -0.035em;
+}
+.marquee span {
+  height: 0.1em;
+  width: 1.3em;
+  border-block: 1px solid #ffd679;
+  position: relative;
+}
+.marquee span:before {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 0.21em;
+  height: 0.21em;
+  background: #ffda86;
+  transform: translateY(-50%) rotate(45deg);
+}
+.marquee span:last-child {
+  transform: rotate(180deg);
+}
+.meter,
+.winTicker {
+  background: #050e0df7;
+  box-shadow: inset 0 2px 0.6em #000;
+  border: 1px solid #b08441;
+  border-radius: 0.6em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.meter {
+  padding: 0.5em 0;
+  margin-bottom: 0.92em;
+  font-size: clamp(0.72rem, 2.05cqw, 1.15rem);
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: #e2d2ad;
+}
+.meter div {
+  width: 33.33%;
+}
+.meter div + div {
+  border-left: 1px solid #ffffff38;
+}
+.meter b {
+  display: block;
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 1.55em;
+  line-height: 1.16;
+  font-variant-numeric: tabular-nums;
+  color: #fff1c0;
+}
+.machine .reels {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.8em;
+  background: #180e05;
+  gap: 0;
+  aspect-ratio: var(--columns) / calc(var(--rows) * 0.83);
+  border: 0.27em solid #dab76e;
+  box-shadow:
+    0 0 0 0.14em #281708,
+    0 0 0 0.22em #ac874d;
+  align-items: stretch;
+}
+.machine.club .reels {
+  aspect-ratio: 1.52;
+}
+.strip {
+  height: 100%;
+}
+.machine .window {
+  position: relative;
+  overflow: hidden;
+  flex: 1;
+  background: #fff7dc;
+  aspect-ratio: auto;
+  min-width: 0;
+}
+.machine .window + .window {
+  box-shadow: inset 2px 0 0 #957347;
+}
+.machine .window .symbol,
+.machine .marker {
+  height: calc(100% / var(--rows));
+}
+.machine .symbol {
+  width: 100%;
+  font-size: 12cqw;
+}
+.machine .window .symbol {
+  position: relative;
+  background: radial-gradient(ellipse, #ffffff0f, transparent 74%);
+  border-bottom: 1px solid #3d281426;
+}
+.machine .window .symbol svg {
+  overflow: visible;
+}
+.machine.vault .window {
+  background: linear-gradient(90deg, #071017, #112835 46%, #091320);
+}
+.machine.vault .window .symbol {
+  border-bottom: 1px solid #bddfff1c;
+}
+.vault .symbol.scatter svg.lucide,
+.club .symbol.scatter svg.lucide {
+  color: #ffd458;
+  stroke: #b86716;
+  filter: drop-shadow(0 0 0.025em #ffdf67);
+}
+.machine .reels:after {
+  z-index: 1;
+}
+.machine .marker {
+  z-index: 2;
+}
+.machine .marker.center {
+  border-block: 2px solid #d44737;
+}
+.machine .marker.lit {
+  background: #ffd55315;
+  box-shadow:
+    inset 0 0 0 max(2px, 0.52cqw) #ffe887,
+    inset 0 0 4cqw #ffa012bf;
+  animation: gleam 1.35s infinite alternate;
+}
+.machine .marker.shade {
+  background: #0007;
+}
+.goldLine {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 0 4px #ff9900);
+}
+.paying .meter div:last-child b {
+  color: #ffdd55;
+}
+.winTicker {
+  margin-top: 0.9em;
+  min-height: 3.25em;
+  padding: 0.2em 0.4em;
+  color: #f2eacf;
+}
+.winTicker strong {
+  font-weight: 550;
+  flex: 1;
+  font-size: clamp(0.9rem, 3.1cqw, 1.6rem);
+}
+.paying .winTicker {
+  background: linear-gradient(120deg, #563008, #251605);
+  border-color: #efcb71;
+  color: #ffe590;
+}
+.winTicker button {
+  padding: 0.45em;
+}
+.jackpot {
+  position: absolute;
+  left: 50%;
+  top: -1.1em;
+  transform: translateX(-50%);
+  padding: 0.4em 1.35em;
+  color: #341906;
+  background: var(--metal);
+  border-radius: 2em;
+  font-weight: 900;
+  white-space: nowrap;
+  box-shadow: 0 0 1em #eaac36a6;
+}
+@keyframes gleam {
+  to {
+    box-shadow:
+      inset 0 0 0 max(2px, 0.55cqw) white,
+      inset 0 0 2.5cqw #ff9600;
+  }
+}
+.modeBar,
+.quickLines,
+.slotLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.2em;
+}
+.modeBar {
+  padding: 0.23em;
+  background: #00130f;
+  border-radius: 0.75em;
+  border: 1px solid var(--border);
+}
+.modeBar button,
+.quickLines button {
+  padding: 0.55em 0.3em;
+  flex: 1;
+}
+.modeBar button[aria-pressed="true"] {
+  color: #1a150b;
+  background: #e6c681;
+}
+.lineMap {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4em;
+  max-height: 16em;
+  overflow: auto;
+}
+.lineMap div {
+  background: #0004;
+  display: flex;
+  align-items: center;
+  padding: 0.3em;
+  gap: 0.2em;
+  color: #dbcdac;
+  font-size: 0.9em;
+}
+.lineMap svg {
+  flex: 1;
+  min-width: 0;
+}
+.payouts p {
+  color: #d7d5c6;
+  font-size: 0.91em;
+  margin-top: 0.5em;
+}
+.reels:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    #18061191,
+    transparent 24%,
+    #fff2 33%,
+    transparent 49%,
+    transparent 76%,
+    #1b08078c
+  );
+  pointer-events: none;
+}
+.symbol svg.lucide {
+  height: 76%;
+  width: 75%;
+  stroke: #381613;
+  stroke-width: 1.15;
+  filter: drop-shadow(0 0.035em 0.01em #0005);
+}
+.vault .symbol svg.lucide {
+  stroke: #fff9;
+  filter: drop-shadow(0 0 0.05em currentColor);
+}
+.symbol em {
+  font: italic 900 1.32em/0.9 Georgia;
+  text-shadow:
+    0.02em 0.02em #ffd35e,
+    0.04em 0.04em #561f0d;
+}
+.symbol b {
+  background: #211f1b;
+  color: #fff1b7;
+  font-size: 0.55em;
+  padding: 0.05em 0.16em;
+  border: 2px solid #d6b05e;
+  border-radius: 0.1em;
+}
+.marker {
+  position: absolute;
+  left: 0;
+  width: 100%;
+
+  pointer-events: none;
+}
+.pay {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.4em;
+  margin: 0.5em auto;
+}
+.pay > div {
+  display: contents;
+}
+.pay > div > span {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+.pay .symbol {
+  width: 1.7em;
+  height: 1.7em;
+  font-size: 1em;
+}
+.pay .symbol svg.lucide {
+  stroke: #efd79a;
+}
+
+.bonusText {
+  color: var(--gold);
+  text-align: center;
+  font-weight: 700;
+}
+@media (min-width: 851px) {
+  .stage .machine {
+    max-width: min(100%, calc((100dvh - 18rem) / (0.32 + var(--rows) * 0.16)));
+  }
+  .stage .machine.club {
+    max-width: min(100%, calc(100dvh - 17rem));
+  }
+}
+@media (max-width: 850px) {
+  .stage:has(.machine) {
+    position: relative;
+    top: auto;
+  }
+  .machine {
+    max-width: min(100%, 62dvh);
+    padding: 0.75em 0.8em 0.85em;
+    border-radius: 1.5em;
+  }
+  .machine:before,
+  .machine:after {
+    width: 0.45em;
+    left: 0.16em;
+  }
+  .machine:after {
+    left: auto;
+    right: 0.16em;
+  }
+  .winTicker {
+    font-size: 0.9rem;
+    padding: 0.25em 0.1em;
+  }
+  .meter {
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+  }
+  .machine .reels {
+    border-width: 2px;
+  }
+  .jackpot {
+    top: -1.45em;
+    font-size: 0.8rem;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .stage .machine,
+  .stage .machine.club {
+    max-width: min(100%, 70dvh);
+    padding: 0.65em 0.9em;
+    font-size: 0.85rem;
+  }
+  .marquee {
+    display: none;
+  }
+  .jackpot {
+    top: -1em;
+    font-size: 0.72rem;
+  }
+  .winTicker {
+    min-height: 2.5em;
+    margin-top: 0.5em;
+  }
+  .meter {
+    margin-bottom: 0.5em;
+    font-size: 0.64rem;
+    letter-spacing: 0;
+  }
+  .stage .machine.vault {
+    max-width: min(
+      100%,
+      max(229px, calc((100dvh - 12rem) / (var(--rows) * 0.16)))
+    );
+  }
+  .meter div:first-child {
+    width: 45%;
+  }
+  .meter div:not(:first-child) {
+    width: 27.5%;
+  }
+  .machine .meter b {
+    font-size: 1.27em;
+  }
+  .machine .winTicker strong {
+    font-size: 0.8rem;
+  }
+  .machine .winTicker button {
+    padding: 0.22em;
+  }
+  .machine .winTicker {
+    min-height: 2.15em;
+  }
+  .stage:has(.machine) {
+    position: sticky;
+    top: 0.5rem;
+  }
+}

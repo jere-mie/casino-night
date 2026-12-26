@@ -1,5 +1,13 @@
 import { useRef, useState } from "react";
-import { Action, Table, Toggle, saved, useRound, History } from "../shared";
+import {
+  Action,
+  Table,
+  Toggle,
+  saved,
+  useTiming,
+  useRound,
+  History,
+} from "../shared";
 import { pick, mod, stopAt } from "../logic";
 import { audio } from "../audio";
 const palette = [
@@ -71,6 +79,7 @@ export default function Prize() {
     angle.current = 0;
     disk.current?.removeAttribute("transform");
   }
+  const pace = useTiming(4, "Spin duration", 6, 1, 15, 0.5, busy);
   function spin() {
     const i = pick(weights),
       arc = arcs[i],
@@ -79,7 +88,7 @@ export default function Prize() {
     let last = -1,
       hit = -1;
     run(
-      6,
+      pace.value,
       (t) => {
         const a = from + (end - from) * (1 - (1 - t) ** 3);
         disk.current?.setAttribute("transform", "rotate(" + a + ")");
@@ -133,6 +142,7 @@ export default function Prize() {
           ) : (
             <b>Last segment</b>
           )}
+          {pace.control}
           <fieldset disabled={busy}>
             <select
               aria-label="Winner policy"

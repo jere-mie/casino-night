@@ -92,6 +92,7 @@ export const gems = ["Quartz", "Topaz", "Sapphire", "Ruby", "Emerald", "Crown"];
 export function lineAward(symbols: number[], vault: boolean) {
   if (!vault) {
     const [x, y, z] = symbols;
+    if (x === 6) return { length: 0, amount: 0 };
     const length = x === y && x === z ? 3 : x === 0 ? (y === 0 ? 2 : 1) : 0;
     return { length, amount: length === 3 ? classicPay[x] : [0, 1, 3][length] };
   }
@@ -114,25 +115,3 @@ export const strips = [
   [0, 2, 3, 1, 4, 0, 3, 5, 2, 1, 0, 1],
   [2, 0, 4, 1, 3, 5, 1, 0, 2, 3, 0, 1],
 ];
-export function spinSlots(
-  vault: boolean,
-  stops = strips.slice(0, vault ? 5 : 3).map((strip) => random(strip.length)),
-) {
-  const rows = stops.map((n, i) =>
-    [0, 1, 2].map((r) => strips[i][(n + r) % strips[i].length]),
-  );
-  const wins = lines.slice(0, vault ? 5 : 1).map((line) =>
-    lineAward(
-      rows.map((reel, i) => reel[line[i]]),
-      vault,
-    ),
-  );
-  const awards = wins.map((w) => w.amount);
-  return {
-    rows,
-    wins,
-    awards,
-    total: awards.reduce((a, b) => a + b, 0),
-    stops,
-  };
-}

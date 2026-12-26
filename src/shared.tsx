@@ -204,3 +204,42 @@ export function Action({
     </button>
   );
 }
+export function useTiming(
+  key: string | number,
+  label: string,
+  initial: number,
+  min: number,
+  max: number,
+  step: number,
+  busy: boolean,
+  unit = "s",
+) {
+  const [value, set] = saved("pace:" + key, initial);
+  const { speed, reduced } = useContext(Pref);
+  const control = (
+    <fieldset className="timing" disabled={busy}>
+      <Range
+        name={label}
+        value={value}
+        set={set}
+        min={min}
+        max={max}
+        step={step}
+        unit={unit}
+      />
+      {reduced ? (
+        <small>Reduced motion is on.</small>
+      ) : (
+        speed !== 1 && (
+          <small>
+            Global speed {speed}×
+            {unit === "s"
+              ? " · " + Number((value / speed).toFixed(2)) + "s effective"
+              : ""}
+          </small>
+        )
+      )}
+    </fieldset>
+  );
+  return { value, control };
+}

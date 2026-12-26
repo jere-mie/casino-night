@@ -122,6 +122,18 @@ export const audio = {
     noise(seconds, 360, 0.115);
     noise(seconds * 0.8, 1040, 0.045);
   },
+  coins(big: boolean) {
+    for (let i = 0; i < (big ? 10 : 3); i++) {
+      sound(
+        "resin",
+        0.075 / (1 + i * 0.14),
+        0.045 * i,
+        fx,
+        1.15 + Math.random() * 0.35,
+      );
+      sound("peg", 0.038, 0.045 * i + 0.008, fx, 1.36 + Math.random() * 0.08);
+    }
+  },
   bearing() {
     sound("wood", 0.023);
   },
@@ -143,11 +155,6 @@ export const audio = {
   race(duration: number) {
     sound("bell", 0.103);
     noise(duration, 540, 0.12);
-  },
-  paws() {
-    sound("felt", 0.1, 0, fx, 1.45);
-    sound("felt", 0.068, 0.045, fx, 1.75);
-    sound("felt", 0.052, 0.078, fx, 1.6);
   },
   hooves(beat: number) {
     sound("felt", beat % 2 ? 0.125 : 0.18);

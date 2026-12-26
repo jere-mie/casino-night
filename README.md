@@ -63,13 +63,15 @@ TV mode enlarges play and fades secondary controls after inactivity. Move the po
 - **Higher or Lower** uses a single shuffled deck per run. Aces are high. Ties preserve the streak. Call the next rank or bank the streak before a miss.
 - **Keno** draws 20 balls from 80 without replacement. Use Quick pick, select up to ten numbers on the screen or print tickets. **Bingo** uses 75 balls, a free centre, manual or automatic calls and four printable cards per sheet. Check wins against the called numbers.
 - **The Money Drop** is a five-round chip survival game. Spread 100 chips over at most three of four doors. One uniformly selected door opens per round. Only the remaining chips carry forward.
-- **Greyhound Racing** uses separate names, histories and race cards. Its weighted finish system works like Horse Racing.
-- **Cherry Club** uses three reels and the centre line. **Emerald Vault** uses five reels with three rows and two zigzag lines. Crowns substitute for any gem. Each reel stops independently at one of 12 positions. Returns include the stake. The strips, winning line evaluator and card rules live in `src/party.ts`.
+- **Cherry Club** and **Emerald Vault** start in Classic with one centre line and five fixed lines respectively. Choose Lines to play 1–9 or 1–50 paths. In Ways, matching symbols on consecutive reels from the left pay in any row. Cherry Club has 27 ways. Emerald Vault offers 243, 1,024 or 3,125 ways with wild crowns. The paytable, charge per spin and active paths reflect the selected settings. Each reel stops independently. Highlighted symbols, the win breakdown and history show chip returns.
+- Optional stars in Lines and Ways pay anywhere. Three, four or five stars award 5, 8 or 12 free spins with doubled returns. Free spins cannot retrigger the bonus. Finish the bonus to change the stake or game mode, or confirm a restart to discard it. The reel strips and scoring rules live in `src/slots.ts` and `src/party.ts`.
 - **Prize Wheel** uses 1–32 segments with integer weights of 1–999. Save a copy before elimination. Confirm removal after a spin to advance. The last remaining entry wins elimination. Equal mode gives every entry one ticket. Exported JSON has this form.
 
 ```json
 {"equal":false,"items":[{"name":"Choose dessert","color":"#981f32","weight":2},{"name":"Pick a song","color":"#17624b","weight":1}]}
 ```
+
+Each game saves its own timing. Change spin, roll, reveal, race or draw durations, adjust the interval per card, or change Plinko playback speed. Global speed and reduced motion apply across games.
 
 Settings, scores, wheel configurations and bounded histories use browser localStorage with the `cn:` prefix. Clearing browser site data removes them. Use Settings to clear only Casino Night data. A round interrupted by navigation is not recorded.
 
@@ -77,6 +79,6 @@ Settings, scores, wheel configurations and bounded histories use browser localSt
 
 React, TypeScript, Vite and Tailwind CSS. The lobby catalog is in `src/data.ts`, hash routing and lazy imports in `src/main.tsx`, and game components in `src/games/`. Shared timing and controls live in `src/shared.tsx`. Random choices use Web Crypto with rejection sampling in `src/logic.ts`. Plinko paths are calculated in `src/plinko.ts` before playback.
 
-The 16 lobby WebP images were generated for this project using OpenAI image generation. The spade mark, felt texture and game graphics are project-created SVG and CSS. Effects and ambience are synthesized locally with Web Audio in `src/audio.ts`. Speech uses the browser's available voices. No third-party recordings or music are included.
+The 15 lobby WebP images were generated for this project using OpenAI image generation. The spade mark, felt texture and game graphics are project-created SVG and CSS. Effects and ambience are synthesized locally with Web Audio in `src/audio.ts`. Speech uses the browser's available voices. No third-party recordings or music are included.
 
 DM Sans and Cormorant Garamond are locally bundled via Fontsource under the SIL Open Font License. Lucide icons use the ISC and MIT terms in the bundled notice. License texts for fonts, icons, React, React DOM, Scheduler and Tailwind are in [public/licenses](public/licenses/).

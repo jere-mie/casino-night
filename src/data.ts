@@ -11,10 +11,9 @@ export const games = [
   ["keno", "Keno", "Pick your numbers for the 20-ball draw."],
   ["war", "Casino War", "Beat the house or go to war."],
   ["drop", "The Money Drop", "Protect your stack over five rounds."],
-  ["dogs", "Greyhound Racing", "Follow six sprinters to the finish."],
   ["bingo", "Bingo", "Call the balls and fill a line."],
   ["cherry", "Cherry Club", "Spin a classic three-reel machine."],
-  ["vault", "Emerald Vault", "Unlock five glittering paylines."],
+  ["vault", "Emerald Vault", "Chase wilds, stars and free spins."],
 ] as const;
 export const rules = [
   "Place physical chips before spinning. Straight up pays 35 to 1, split 17, street 11, corner 8 and six line 5 to 1. Dozens and columns pay 2 to 1. Red or black, odd or even and low or high pay even. Green pockets lose all these outside bets.",
@@ -29,10 +28,13 @@ export const rules = [
   "Mark up to ten numbers on paper or on the shared board. Draw 20 different balls from 1–80. Count matches for each ticket. For a party pool, everyone marks the same number of picks and the most matches split the pot.",
   "Highest card wins, aces high. Win even chips or, on a tie, surrender half your stake or match it to go to war. Three cards are burned and a new pair dealt. At war a player win or tie returns both stakes plus one original stake. A dealer win takes both.",
   "Start with 100 party chips. Divide them among three or fewer of four doors. One random door opens each round and any chips on it are lost. Bank what survives after five rounds. Play as a team, or compare scores across turns.",
-  "Pick a dog before the traps open. Decimal returns include the stake. The same race weights set the displayed chances and finishing order. Odds are rounded.",
   "Print cards before play. Cross out each called number. The centre is free. First complete row, column or diagonal wins. Check the claim against the board and split ties. Use New game to empty the board.",
-  "Play one chip per spin. Read the centre line. Three matching symbols pay the displayed total return. Otherwise a cherry on the left pays 1× or two cherries from the left pay 3×. Only the highest award counts.",
-  "Play five chips per spin, one per line. Three rows and two zigzags pay independently. Match three or more symbols from the left. A crown substitutes for any gem. The best result on each line counts. The display adds the chip returns from all five lines.",
+  "Classic pays on the centre row. Lines adds more paths. Match three, or collect one or two cherries from the left. Ways requires three matching symbols across consecutive reels in any row. The paytable shows returns for your selected stake.",
+  "Match three or more symbols starting at the left. Crowns are wild for gems. Classic plays five lines. Lines lets you select up to 50. Ways counts each matching combination on consecutive reels. Stars pay separately when bonuses are on. Open the paytable for values and bonus rules.",
 ];
 export const shortcuts =
   "Space to play · M for sound · F for fullscreen · H for lobby · R to reset · Esc to close";
+
+// Keep asset numbers and saved game histories stable after retiring the old race at 12.
+export const gameId = (position: number) =>
+  position >= 12 ? position + 1 : position;

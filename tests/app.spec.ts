@@ -222,7 +222,7 @@ test("mute silences active Web Audio buses and restores levels", async ({
 
 test("tumbling dice keep their distance on mobile", async ({ page }, info) => {
   await page.goto("./#/dice");
-  const count = page.getByRole("slider");
+  const count = page.getByRole("slider", { name: /Dice/ });
   for (const [width, height, n] of [
     [320, 640, 6],
     [390, 844, 2],
@@ -240,9 +240,12 @@ test("tumbling dice keep their distance on mobile", async ({ page }, info) => {
     const checking = page.evaluate(async () => {
       let minGap = Infinity,
         frames = 0;
-      const tray = document.querySelector(".diceFelt")!.getBoundingClientRect();
       do {
         await new Promise(requestAnimationFrame);
+        // A landscape viewport can scroll while the tray is being captured.
+        const tray = document
+          .querySelector(".diceFelt")!
+          .getBoundingClientRect();
         frames++;
         const dice = Array.from(document.querySelectorAll(".cube"), (cube) => {
           const sides = Array.from(cube.children, (f) =>

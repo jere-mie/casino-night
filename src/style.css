@@ -627,6 +627,7 @@ aside {
     grid-template-columns: 1fr min(43vw, 22rem);
   }
   .stage {
+    align-self: start;
     position: sticky;
     top: 0;
   }

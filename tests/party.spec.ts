@@ -13,7 +13,7 @@ for (const width of [375, 1440])
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto("./");
       await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
-      await expect(page.locator(".cards a")).toHaveCount(16);
+      await expect(page.locator(".cards a")).toHaveCount(15);
       await expect
         .poll(() =>
           page
@@ -24,7 +24,7 @@ for (const width of [375, 1440])
                   .length,
             ),
         )
-        .toBe(16);
+        .toBe(15);
       await page.screenshot({
         path: info.outputPath("lobby.png"),
         fullPage: true,
@@ -44,7 +44,6 @@ for (const width of [375, 1440])
         "keno",
         "war",
         "drop",
-        "dogs",
         "bingo",
         "cherry",
         "vault",
@@ -165,14 +164,14 @@ test("regular motion, categories and existing sound preferences", async ({
   await page.getByTitle("Settings").click();
   await page.getByText("Game audio").click();
   const toggles = page.locator("dialog details input");
-  await expect(toggles).toHaveCount(16);
+  await expect(toggles).toHaveCount(15);
   await expect(toggles.first()).not.toBeChecked();
   await expect(toggles.last()).toBeChecked();
   await page.keyboard.press("Escape");
   for (const [group, id] of [
     ["Slots", "vault"],
     ["Draws", "keno"],
-    ["Racing", "dogs"],
+    ["Tables", "horses"],
     ["Cards", "baccarat"],
   ]) {
     await page.getByRole("button", { name: group, exact: true }).click();

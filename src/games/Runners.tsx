@@ -6,15 +6,7 @@ const coats = [
   "#512419",
   "#a35321",
 ];
-export function Runner({
-  i,
-  dog,
-  silk,
-}: {
-  i: number;
-  dog: boolean;
-  silk: string;
-}) {
+export function Runner({ i, silk }: { i: number; silk: string }) {
   const coat = coats[i];
   return (
     <>
@@ -26,14 +18,10 @@ export function Runner({
         strokeLinecap="round"
         data-dust=""
       />
-      <g transform={dog ? "translate(0 -3) scale(1 .86)" : ""}>
+      <g>
         <path
-          fill={dog ? coat : "#21120d"}
-          d={
-            dog
-              ? "M-66 -32Q-99 -36 -98 -15Q-94 -31 -67 -29Z"
-              : "M-63 -31Q-73 -41 -82 -34T-101 -27L-86 -26 -96 -23Q-87 -20 -79 -26T-63 -28Z"
-          }
+          fill={"#21120d"}
+          d="M-63 -31Q-73 -41 -82 -34T-101 -27L-86 -26 -96 -23Q-87 -20 -79 -26T-63 -28Z"
         />
         {[0, 1, 2, 3].map((j) => {
           const back = j < 2,
@@ -43,7 +31,7 @@ export function Runner({
               <path
                 d={back ? "M-61 -24L-68 -12" : "M-29 -24L-22 -12"}
                 stroke={c}
-                strokeWidth={dog ? 4 : 6}
+                strokeWidth={6}
                 fill="none"
                 strokeLinecap="round"
               />
@@ -51,12 +39,12 @@ export function Runner({
                 <path
                   d={back ? "M-68 -12L-61 -1" : "M-22 -12L-26 -1"}
                   stroke={c}
-                  strokeWidth={dog ? 2.6 : 3.5}
+                  strokeWidth={3.5}
                   strokeLinecap="round"
                 />
                 <path
                   d={back ? "M-62 0h6" : "M-27 0h6"}
-                  stroke={dog ? c : "#16100c"}
+                  stroke={"#16100c"}
                   strokeWidth="3.5"
                   strokeLinecap="round"
                 />
@@ -64,73 +52,56 @@ export function Runner({
             </g>
           );
         })}
-        {dog ? (
-          <>
-            <path
-              fill={coat}
-              d="M-75 -28Q-71 -41 -58 -37L-35 -35Q-28 -34 -15 -41L-7 -39 -2 -36 0 -33 -12 -32Q-20 -31 -24 -23Q-33 -15 -44 -24T-64 -19Z"
-            />
-            <path d="M-13 -41L-24 -46 -18 -37" fill="#312019" />
-            <circle cx="-2" cy="-34" r="2" />
-            <path d="M-23 -38l4 7" stroke={silk} strokeWidth="3" />
-            <path d="M-56 -37L-34 -36 -36 -20 -55 -26Z" fill={silk} />
-          </>
-        ) : (
-          <>
-            <path
-              fill={coat}
-              d="M-72 -25Q-73 -37 -62 -38Q-49 -34 -37 -35Q-28 -44 -19 -49L-15 -54 -13 -48 -9 -49 -10 -45 -1 -35Q1 -28 -6 -30L-15 -35Q-21 -34 -21 -25Q-21 -12 -37 -17Q-48 -16 -56 -20Q-66 -13 -72 -25"
-            />
-            <path
-              fill="#231712"
-              d="M-15 -48Q-26 -52 -38 -36L-43 -34 -31 -36 -32 -33Z"
-            />
-            <path
-              d="M-10 -44L-17 -35L-5 -32"
-              stroke="#22160d"
-              fill="none"
-              strokeWidth="2"
-            />
-            <path d="M-5 -36Q-10 -27 -36 -36" stroke="#efd4a4" fill="none" />
-            <path
-              d="M-60 -35Q-49 -30 -34 -36L-36 -19H-57Z"
-              fill={silk}
-              stroke="#ebd8a6"
-            />
-            <path
-              d="M-51 -36l13 3 -4 10"
-              stroke="#fff9e5"
-              fill="none"
-              strokeWidth="5"
-            />
-            <path
-              d="M-40 -29l-3 7 5 1"
-              stroke="#171310"
-              strokeWidth="4"
-              fill="none"
-            />
-            <path
-              d="M-52 -37l14 -11 9 11"
-              stroke={silk}
-              strokeWidth="8"
-              fill="none"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M-48 -40l4 4M-36 -44l6 5"
-              stroke="white"
-              strokeWidth="2.5"
-            />
-            <circle cx="-32" cy="-51" r="6" fill="#e4a972" />
-            <path fill={silk} d="M-39 -52q4 -14 14 -2l4 2Z" />
-            <path stroke="#241e18" d="M-35 -51l9 1" strokeWidth="3" />
-          </>
-        )}
-        <circle cx="-10" cy={dog ? -38 : -41} r="1.4" fill="#111" />
+        <>
+          <path
+            fill={coat}
+            d="M-72 -25Q-73 -37 -62 -38Q-49 -34 -37 -35Q-28 -44 -19 -49L-15 -54 -13 -48 -9 -49 -10 -45 -1 -35Q1 -28 -6 -30L-15 -35Q-21 -34 -21 -25Q-21 -12 -37 -17Q-48 -16 -56 -20Q-66 -13 -72 -25"
+          />
+          <path
+            fill="#231712"
+            d="M-15 -48Q-26 -52 -38 -36L-43 -34 -31 -36 -32 -33Z"
+          />
+          <path
+            d="M-10 -44L-17 -35L-5 -32"
+            stroke="#22160d"
+            fill="none"
+            strokeWidth="2"
+          />
+          <path d="M-5 -36Q-10 -27 -36 -36" stroke="#efd4a4" fill="none" />
+          <path
+            d="M-60 -35Q-49 -30 -34 -36L-36 -19H-57Z"
+            fill={silk}
+            stroke="#ebd8a6"
+          />
+          <path
+            d="M-51 -36l13 3 -4 10"
+            stroke="#fff9e5"
+            fill="none"
+            strokeWidth="5"
+          />
+          <path
+            d="M-40 -29l-3 7 5 1"
+            stroke="#171310"
+            strokeWidth="4"
+            fill="none"
+          />
+          <path
+            d="M-52 -37l14 -11 9 11"
+            stroke={silk}
+            strokeWidth="8"
+            fill="none"
+            strokeLinejoin="round"
+          />
+          <path d="M-48 -40l4 4M-36 -44l6 5" stroke="white" strokeWidth="2.5" />
+          <circle cx="-32" cy="-51" r="6" fill="#e4a972" />
+          <path fill={silk} d="M-39 -52q4 -14 14 -2l4 2Z" />
+          <path stroke="#241e18" d="M-35 -51l9 1" strokeWidth="3" />
+        </>
+        <circle cx="-10" cy={-41} r="1.4" fill="#111" />
         <path fill="#fff3" d="M-68 -31q3 -8 13 -4l-11 7z" />
         <text
-          x={dog ? -50 : -55}
-          y={dog ? -26 : -22}
+          x={-55}
+          y={-22}
           fontSize="11"
           fill="#fff"
           stroke="#321e1277"
