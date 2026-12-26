@@ -9,7 +9,7 @@ import {
   useRound,
   useAuto,
 } from "../shared";
-import { random, european, american, color, describe, stopAt } from "../logic";
+import { random, european, american, color, describe, mod } from "../logic";
 import { audio } from "../audio";
 const paint = (n: string) =>
   ({ Red: "#bd1827", Black: "#111518", Green: "#008356" })[color(n)];
@@ -17,7 +17,9 @@ function Wheel({
   order,
   rotor,
   ball,
+  winner,
 }: {
+  winner: string;
   order: string[];
   rotor: React.Ref<SVGGElement>;
   ball: React.Ref<SVGGElement>;
@@ -97,60 +99,83 @@ function Wheel({
           }
         />
       ))}
-      <g ref={rotor}>
-        {order.map((n, i) => (
-          <g key={n} transform={"rotate(" + i * d + ")"}>
-            <path
-              fill={paint(n)}
-              stroke="#e0bd7c"
-              strokeWidth="1.3"
-              d={`M${-234 * k} -234H${234 * k}L${160 * k} -160H${-160 * k}Z`}
-            />
-            <path
-              fill="#0006"
-              d={`M${-196 * k} -196H${196 * k}L${160 * k} -160H${-160 * k}Z`}
-            />
-            <path
-              stroke="#f9dc91"
-              strokeWidth="3"
-              d={`M${-196 * k} -196L${-160 * k} -160`}
-            />
-            <text
-              y="-208"
-              fill="white"
-              fontFamily="Georgia"
-              fontWeight="bold"
-              fontSize="21"
-              textAnchor="middle"
-            >
-              {n}
-            </text>
-          </g>
-        ))}
-        <circle r="197" fill="none" stroke="url(#brass)" strokeWidth="4" />
-        <circle r="161" fill="url(#hub)" stroke="url(#brass)" strokeWidth="6" />
-        {[151, 143, 88, 76, 52].map((r) => (
+      <g className="roulette-drift">
+        <g ref={rotor}>
+          {order.map((n, i) => (
+            <g key={n} data-pocket={n} transform={"rotate(" + i * d + ")"}>
+              <path
+                fill={paint(n)}
+                stroke="#e0bd7c"
+                strokeWidth="1.3"
+                d={`M${-234 * k} -234H${234 * k}L${160 * k} -160H${-160 * k}Z`}
+              />
+              <path
+                fill="#0006"
+                d={`M${-196 * k} -196H${196 * k}L${160 * k} -160H${-160 * k}Z`}
+              />
+              <path
+                stroke="#f9dc91"
+                strokeWidth="3"
+                d={`M${-196 * k} -196L${-160 * k} -160`}
+              />
+              {n === winner && (
+                <path
+                  className="winning-pocket"
+                  fill="#ffcf532b"
+                  stroke="#ffdf86"
+                  strokeWidth="3"
+                  strokeLinejoin="round"
+                  d={`M${-234 * k} -234H${234 * k}L${161 * k} -161H${-161 * k}Z`}
+                />
+              )}
+              <text
+                y="-208"
+                fill="white"
+                fontFamily="Georgia"
+                fontWeight="bold"
+                fontSize="21"
+                textAnchor="middle"
+              >
+                {n}
+              </text>
+            </g>
+          ))}
+          <circle r="197" fill="none" stroke="url(#brass)" strokeWidth="4" />
           <circle
-            key={r}
-            r={r}
-            fill="none"
+            r="161"
+            fill="url(#hub)"
             stroke="url(#brass)"
-            strokeWidth={r === 76 ? 6 : 1.5}
+            strokeWidth="6"
           />
-        ))}
-        {[0, 90, 180, 270].map((a) => (
-          <g key={a} transform={"rotate(" + (a + 45) + ")"}>
-            <rect x="-9" y="-111" width="18" height="100" fill="url(#brass)" />
-            <circle cy="-110" r="16" fill="url(#brass)" />
+          {[151, 143, 88, 76, 52].map((r) => (
+            <circle
+              key={r}
+              r={r}
+              fill="none"
+              stroke="url(#brass)"
+              strokeWidth={r === 76 ? 6 : 1.5}
+            />
+          ))}
+          {[0, 90, 180, 270].map((a) => (
+            <g key={a} transform={"rotate(" + (a + 45) + ")"}>
+              <rect
+                x="-9"
+                y="-111"
+                width="18"
+                height="100"
+                fill="url(#brass)"
+              />
+              <circle cy="-110" r="16" fill="url(#brass)" />
+            </g>
+          ))}
+          <circle r="46" fill="url(#brass)" />
+          <circle r="33" fill="url(#hub)" />
+          <circle r="27" fill="url(#brass)" />
+          <g ref={ball} data-ball="" transform="translate(0 -178)">
+            <circle r="12" cx="2" cy="3" fill="#0007" />
+            <circle r="10.5" fill="url(#ivory)" />
           </g>
-        ))}
-        <circle r="46" fill="url(#brass)" />
-        <circle r="33" fill="url(#hub)" />
-        <circle r="27" fill="url(#brass)" />
-      </g>
-      <g ref={ball} transform="translate(0 -178)">
-        <circle r="12" cx="2" cy="3" fill="#0007" />
-        <circle r="10.5" fill="url(#ivory)" />
+        </g>
       </g>
     </svg>
   );
@@ -170,7 +195,11 @@ export default function Roulette() {
   function start() {
     const i = random(order.length),
       initial = rotation.current,
-      end = stopAt(initial, (-360 * i) / order.length, 3);
+      // The extra wheel travel is independent of the winning pocket.
+      end = initial + 1080 + random(360),
+      offset = (360 * i) / order.length,
+      launch = initial + (360 * Math.max(0, order.indexOf(win))) / order.length,
+      travel = 8 * 360 + mod(launch - end - offset);
     let prev = -1,
       hit = -1;
     run(
@@ -179,7 +208,8 @@ export default function Roulette() {
         const w = initial + (end - initial) * (1 - (1 - t ** 1.4) ** 2.6);
         const drop = Math.min(1, Math.max(0, (t - 0.56) / 0.31));
         const a =
-          -360 * 8 * (1 - (1 - Math.min(1, t / 0.86) ** 1.25) ** 2) +
+          launch -
+          travel * (1 - (1 - Math.min(1, t / 0.86) ** 1.25) ** 2) +
           drop * (w - end) +
           Math.sin(drop * 6 * Math.PI) * 5 * (1 - drop);
         const r =
@@ -190,7 +220,7 @@ export default function Roulette() {
         rotor.current?.setAttribute("transform", "rotate(" + w + ")");
         ball.current?.setAttribute(
           "transform",
-          `rotate(${a}) translate(0 ${-r})`,
+          `rotate(${drop === 1 ? offset : a - w}) translate(0 ${-r})`,
         );
         if (prev < 0 && t < 0.83) {
           audio.rolling(((1 - t) * time) / p.speed);
@@ -327,7 +357,11 @@ export default function Roulette() {
         </>
       }
     >
-      <Wheel key={String(us)} {...{ order, rotor, ball }} />
+      <Wheel
+        winner={busy && !count ? "" : win}
+        key={String(us)}
+        {...{ order, rotor, ball }}
+      />
     </Table>
   );
 }

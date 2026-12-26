@@ -338,7 +338,23 @@ details {
   inset: 0;
   z-index: 5;
 }
-.reduced * {
+.roulette-drift {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: roulette-turn 30s linear infinite;
+}
+@keyframes roulette-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.winning-pocket {
+  filter: drop-shadow(0 0 4px #ffc44d);
+}
+.reduced .roulette-drift {
+  animation-play-state: paused;
+}
+.reduced *:not(.roulette-drift) {
   transition: none !important;
   animation: none !important;
 }

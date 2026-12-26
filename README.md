@@ -54,7 +54,7 @@ Use the spade logo to return home. Set sound, animation speed, countdown and scr
 
 TV mode enlarges play and fades secondary controls after inactivity. Move the pointer, touch the screen or press a key to restore them. For scores, add players with starting balances, choose an adjustment and use plus or minus. Reset restores starting balances. No game changes a balance.
 
-- **Roulette** uses the European or American pocket sequence. The selected pocket rotates to the top as the ball drops into it. Green has no parity, dozen, column or range. Statistics summarize recent history and do not affect spins.
+- **Roulette** uses the European or American pocket sequence. The rotor turns silently between rounds, carrying the ball in the highlighted winning pocket. Reduced motion pauses the idle rotation. Green has no parity, dozen, column or range. Statistics summarize recent history and do not affect spins.
 - **Horse Racing** draws a weighted finishing order without replacement. Displayed chances use each weight divided by the sum. Decimal returns use the reciprocal, rounded for display.
 - **Dice Table** uses six-sided dice. Craps tracks the pass line point until resolved or the game is left. Custom Dice counts hits at a chosen threshold.
 - **Plinko** integrates gravity and reflections at 180 steps per simulated second. The drop point and randomized launch affect the distribution. Presets change slot labels only. Multiple balls travel independently.

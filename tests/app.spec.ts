@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { european, mod } from "../src/logic";
+import { mod } from "../src/logic";
 for (const width of [1366, 390])
   test("party session at " + width, async ({ page, context }, info) => {
     const errors: string[] = [];
@@ -89,13 +89,7 @@ for (const width of [1366, 390])
         .catch(() => null);
       if (i === 0) {
         const win = await page.locator(".result .pocket").innerText();
-        const angle = await page
-          .locator(".stage svg>g")
-          .first()
-          .getAttribute("transform");
-        expect(
-          Math.round((mod(-Number(angle!.slice(7, -1))) * 37) / 360) % 37,
-        ).toBe(european.indexOf(win));
+        await verifyPocket(page, win);
         expect(result).toBe(win);
       }
       if (i === 1) {
@@ -291,4 +285,64 @@ test("tumbling dice keep their distance on mobile", async ({ page }, info) => {
     expect(frames).toBeGreaterThan(4);
     expect(minGap).toBeGreaterThan(3);
   }
+});
+
+async function verifyPocket(
+  page: import("@playwright/test").Page,
+  win: string,
+) {
+  const pocket = page.locator('[data-pocket="' + win + '"]');
+  await expect(pocket.locator(".winning-pocket")).toHaveCount(1);
+  const drift = await page.locator(".roulette-drift").evaluate((el) => {
+    const hub = new DOMPoint(0, 0).matrixTransform(
+      (el as SVGGElement).getScreenCTM()!,
+    );
+    const frame = el.closest("svg")!.getBoundingClientRect();
+    return Math.hypot(
+      hub.x - frame.left - frame.width / 2,
+      hub.y - frame.top - frame.height / 2,
+    );
+  });
+  expect(drift).toBeLessThan(1);
+  const distance = await pocket.evaluate((el) => {
+    const center = new DOMPoint(0, -178).matrixTransform(
+      (el as SVGGElement).getScreenCTM()!,
+    );
+    const ball = new DOMPoint().matrixTransform(
+      document.querySelector<SVGGElement>("[data-ball]")!.getScreenCTM()!,
+    );
+    return Math.hypot(center.x - ball.x, center.y - ball.y);
+  });
+  expect(distance).toBeLessThan(0.1);
+}
+test("roulette carries the ball between rounds and pauses on reduced motion", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./#/roulette");
+  const rotor = page.locator(".roulette-drift");
+  const angle = () => rotor.evaluate((e) => getComputedStyle(e).transform);
+  const initial = await angle();
+  await expect.poll(angle).not.toBe(initial);
+  await page.getByRole("slider").first().press("Home");
+  for (const type of ["0", "0", "1"]) {
+    await page.getByLabel("Wheel type").selectOption(type);
+    await page.locator("[data-play]").click();
+    await expect(page.locator("[data-play]")).toBeEnabled({ timeout: 10000 });
+    const win = await page.locator(".result .pocket").innerText();
+    await verifyPocket(page, win);
+    const start = await angle();
+    await expect.poll(angle).not.toBe(start);
+    await verifyPocket(page, win);
+  }
+  await page.screenshot({ path: info.outputPath("rotating.png") });
+  await page.getByTitle("Settings").click();
+  await page.getByText("Reduced motion").click();
+  await page.keyboard.press("Escape");
+  await expect(rotor).toHaveCSS("animation-play-state", "paused");
+  await page.waitForTimeout(100);
+  const paused = await angle();
+  await page.waitForTimeout(300);
+  expect(await angle()).toBe(paused);
+  await verifyPocket(page, await page.locator(".result .pocket").innerText());
 });
