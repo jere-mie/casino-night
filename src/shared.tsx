@@ -1,3 +1,4 @@
+import { games } from "./data";
 import {
   useEffect,
   useRef,
@@ -13,8 +14,11 @@ export function read<T>(key: string, d: T): T {
     return d;
   }
 }
-export function saved<T>(key: string, d: T) {
-  const [v, set] = useState(() => read(key, d));
+export function saved<T>(key: string, d: T, migrate?: (stored: T) => T) {
+  const [v, set] = useState(() => {
+    const stored = read(key, d);
+    return migrate ? migrate(stored) : stored;
+  });
   useEffect(() => {
     try {
       localStorage.setItem("cn:" + key, JSON.stringify(v));
@@ -30,7 +34,7 @@ export const defaults = {
   effects: 75,
   ambient: 0,
   voice: false,
-  games: [true, true, true, true, true],
+  games: games.map(() => true),
   tv: false,
   wake: false,
   speed: 1,

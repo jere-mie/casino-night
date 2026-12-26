@@ -10,15 +10,8 @@ const colors = [
   "#973fbc",
   "#ec6726",
 ];
-const coats = [
-  "#572d20",
-  "#272326",
-  "#943d16",
-  "#ead5b5",
-  "#512419",
-  "#a35321",
-];
-const names = [
+import { Runner, Grandstand } from "./Runners";
+const horseNames = [
   "Copper King",
   "Midnight",
   "Rocket Run",
@@ -26,68 +19,24 @@ const names = [
   "Wild Clover",
   "Red Baron",
 ];
-const card = () => names.map(() => random(21) + 8);
-function Horse({ i }: { i: number }) {
-  const coat = coats[i],
-    silk = colors[i];
-  return (
-    <>
-      <ellipse cx="-46" cy="3" rx="40" ry="4.5" fill="#30140064" />
-      <path
-        fill="#21120d"
-        d="M-65 -32Q-82 -45 -96 -26Q-84 -32 -79 -24L-62 -26Z"
-      />
-      {[0, 1, 2, 3].map((j) => (
-        <g data-leg="" key={j}>
-          <path
-            d={j < 2 ? "M-61 -23l-7 10 8 11" : "M-29 -24l7 12 -5 10"}
-            stroke={j % 2 ? coat : "#361e19"}
-            strokeWidth="5"
-            fill="none"
-            strokeLinecap="round"
-          />
-          <path
-            d={j < 2 ? "M-62 -2h7" : "M-29 -2h7"}
-            stroke="#15130e"
-            strokeWidth="4"
-          />
-        </g>
-      ))}
-      <path
-        fill={coat}
-        d="M-70 -25Q-72 -38 -56 -36L-36 -34Q-25 -37 -16 -47L-12 -54L-10 -47L-6 -48L-7 -43L0 -33Q-1 -26 -13 -33L-23 -20Q-27 -12 -44 -18Q-68 -13 -70 -25"
-      />
-      <path fill="#1c1210" d="M-15 -47L-33 -32L-43 -35Q-30 -36 -27 -43Z" />
-      <circle cx="-9" cy="-41" r="1.5" fill="black" />
-      <path d="M-4 -37Q-10 -27 -33 -33" stroke="#efd4a4" fill="none" />
-      <rect x="-55" y="-35" width="22" height="16" rx="3" fill={silk} />
-      <text x="-48" y="-22" fontSize="13" fill="white" fontWeight="bold">
-        {i + 1}
-      </text>
-      <path
-        d="M-46 -36l12 4 -7 9"
-        stroke="#fff9e5"
-        fill="none"
-        strokeWidth="5"
-      />
-      <path
-        d="M-49 -36l13 -12 12 13"
-        stroke={silk}
-        strokeWidth="8"
-        fill="none"
-        strokeLinejoin="round"
-      />
-      <circle cx="-31" cy="-51" r="6" fill="#e4a972" />
-      <path fill={silk} d="M-38 -52q4 -14 14 -2l4 2Z" />
-    </>
-  );
-}
-export default function Horses() {
+const card = () => colors.map(() => random(21) + 8);
+
+const dogNames = [
+  "Ember",
+  "Flashpoint",
+  "Scout",
+  "Snowdrop",
+  "Bandit",
+  "Honey",
+];
+export default function Horses({ index }: { index: number }) {
+  const dog = index === 12,
+    names = dog ? dogNames : horseNames;
   const [reset, setReset] = useState(0);
-  const [horses, edit] = saved("names", names),
-    [weights, set] = saved("card", useState(card)[0]),
-    [time, speed] = saved("race", 15),
-    [hist, save] = saved<string[]>("h1", []),
+  const [horses, edit] = saved(dog ? "dogNames" : "names", names),
+    [weights, set] = saved(dog ? "dogWeights" : "card", useState(card)[0]),
+    [time, speed] = saved(dog ? "sprint" : "race", dog ? 9 : 15),
+    [hist, save] = saved<string[]>("h" + index, []),
     [rank, show] = useState<number[]>([]);
   const { busy, count, run, p } = useRound(),
     track = useRef<SVGSVGElement>(null);
@@ -113,7 +62,8 @@ export default function Horses() {
       track.current!.querySelectorAll<SVGGElement>("[data-horse]"),
     ).map((el, i) => ({
       el,
-      legs: el.querySelectorAll("g"),
+      legs: el.querySelectorAll("[data-leg]"),
+      dust: el.querySelector("[data-dust]")!,
       phase: random(100) / 16,
       finish: 0.89 + order.indexOf(i) * 0.02,
     }));
@@ -125,9 +75,18 @@ export default function Horses() {
         if (beat === -1 && t < 1) audio.race(((1 - t) * time) / p.speed);
         if (Math.floor(t * time * 5) > beat) {
           beat = Math.floor(t * time * 5);
-          if (t < 1) audio.hooves(beat);
+          if (t < 1) {
+            if (dog) audio.paws();
+            else audio.hooves(beat);
+          }
         }
         const camera = Math.min(t / 0.78, 1) * 2400;
+        track
+          .current!.querySelector("#stands")!
+          .setAttribute(
+            "patternTransform",
+            "translate(" + -camera * 0.28 + " 0)",
+          );
         track
           .current!.querySelector("#sand")!
           .setAttribute(
@@ -152,24 +111,43 @@ export default function Horses() {
         track
           .current!.querySelector("#finish")!
           .setAttribute("transform", "translate(" + (3200 - camera) + " 0)");
-        runners.forEach(({ el, legs, phase, finish }, i) => {
+        runners.forEach(({ el, legs, dust, phase, finish }, i) => {
           const u = t / finish;
           const x =
             104 +
             696 * u +
             Math.sin(Math.min(1, u) * Math.PI) *
               (Math.sin(t * 12 + phase) * 60 + Math.cos(phase + t * 21) * 21);
-          const stride = t * time * 16 + phase;
+          const stride = t * time * (dog ? 21 : 16) + phase;
+          dust.setAttribute(
+            "transform",
+            "translate(" +
+              (-16 * (stride % 3)) / 3 +
+              " " +
+              -4 * Math.sin(stride) +
+              ")",
+          );
+          dust.setAttribute("opacity", String(1 - (stride % 3) / 3));
           el.setAttribute(
             "transform",
             `translate(${x} ${88 + i * 70 - 4 * Math.abs(Math.sin(stride))})`,
           );
-          legs.forEach((leg, j) =>
+          legs.forEach((leg, j) => {
+            const wave =
+              stride + (j % 2) * (dog ? 1.1 : 1.95) + (j < 2 ? 0 : Math.PI);
+            leg.lastElementChild!.setAttribute(
+              "transform",
+              "rotate(" +
+                (j < 2 ? -1 : 1) * Math.max(0, Math.cos(wave)) * 57 +
+                " " +
+                (j < 2 ? -68 : -22) +
+                " -12)",
+            );
             leg.setAttribute(
               "transform",
-              `rotate(${Math.sin(stride + (j % 2) * Math.PI + (j < 2 ? 0 : 1)) * 48} ${j < 2 ? -61 : -29} -23)`,
-            ),
-          );
+              `rotate(${Math.sin(wave) * (dog ? 67 : 49)} ${j < 2 ? -61 : -29} -23)`,
+            );
+          });
         });
       },
       () => {
@@ -230,11 +208,11 @@ export default function Horses() {
               set={speed}
             />
             <details>
-              <summary>Edit horse names</summary>
+              <summary>Edit {dog ? "dog" : "horse"} names</summary>
               {horses.map((n, i) => (
                 <input
                   key={i}
-                  aria-label={"Horse " + (i + 1)}
+                  aria-label={(dog ? "Dog " : "Horse ") + (i + 1)}
                   maxLength={20}
                   value={n}
                   onChange={(e) => {
@@ -250,7 +228,12 @@ export default function Horses() {
         </>
       }
     >
-      <svg key={reset} ref={track} viewBox="0 0 910 470" className="rounded-xl">
+      <svg
+        key={reset}
+        ref={track}
+        viewBox="0 -80 910 550"
+        className="rounded-xl"
+      >
         <defs>
           <linearGradient id="dirt" x2="0" y2="1">
             <stop stopColor="#764527" />
@@ -301,6 +284,7 @@ export default function Horses() {
           </pattern>
         </defs>
         <rect width="910" height="470" fill="url(#rail)" />
+        <Grandstand />
         {names.map((_, i) => (
           <rect
             key={i}
@@ -312,6 +296,16 @@ export default function Horses() {
           />
         ))}
         <rect y="25" width="910" height="420" fill="url(#sand)" />
+        {rank.length > 0 && (
+          <rect
+            y={25 + rank[0] * 70}
+            width="910"
+            height="70"
+            fill="#ffe47744"
+            stroke="#ffe477"
+            strokeWidth="3"
+          />
+        )}
         <rect
           id="finish"
           x="0"
@@ -336,7 +330,7 @@ export default function Horses() {
         </g>
         {names.map((_, i) => (
           <g key={i} data-horse="" transform={`translate(104 ${88 + i * 70})`}>
-            <Horse i={i} />
+            <Runner i={i} dog={dog} silk={colors[i]} />
           </g>
         ))}
         <g id="doors">

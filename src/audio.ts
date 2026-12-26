@@ -144,6 +144,11 @@ export const audio = {
     sound("bell", 0.103);
     noise(duration, 540, 0.12);
   },
+  paws() {
+    sound("felt", 0.1, 0, fx, 1.45);
+    sound("felt", 0.068, 0.045, fx, 1.75);
+    sound("felt", 0.052, 0.078, fx, 1.6);
+  },
   hooves(beat: number) {
     sound("felt", beat % 2 ? 0.125 : 0.18);
     sound("wood", 0.048, 0.012);
@@ -152,6 +157,14 @@ export const audio = {
   cheer() {
     noise(1.45, 750, 0.19);
     noise(1.2, 1210, 0.062);
+  },
+  deal() {
+    noise(0.11, 1450, 0.105);
+    sound("felt", 0.085, 0.07);
+  },
+  draw() {
+    sound("wood", 0.096);
+    sound("peg", 0.045, 0.03);
   },
   stop,
   unlock() {

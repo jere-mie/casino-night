@@ -16,6 +16,7 @@ import {
 import "@fontsource-variable/dm-sans";
 import "@fontsource/cormorant-garamond/latin-700.css";
 import "./style.css";
+import "./tables.css";
 import { games, rules, shortcuts } from "./data";
 import { Pref, saved, defaults } from "./shared";
 import { audio } from "./audio";
@@ -26,11 +27,36 @@ const components = [
   lazy(() => import("./games/Dice")),
   lazy(() => import("./games/Plinko")),
   lazy(() => import("./games/Prize")),
+  lazy(() => import("./games/Cards")),
+  lazy(() => import("./games/Cards")),
+  lazy(() => import("./games/Cards")),
+  lazy(() => import("./games/Cards")),
+  lazy(() => import("./games/Numbers")),
+  lazy(() => import("./games/Cards")),
+  lazy(() => import("./games/Drop")),
+  lazy(() => import("./games/Horses")),
+  lazy(() => import("./games/Numbers")),
+  lazy(() => import("./games/Slots")),
+  lazy(() => import("./games/Slots")),
 ];
 function route() {
   return games.findIndex(([id]) => location.hash === "#/" + id);
 }
-function Lobby() {
+const groups = {
+  All: games.map((_, i) => i),
+  Tables: [0, 2, 3, 4],
+  Cards: [5, 6, 7, 8, 10],
+  Racing: [1, 12],
+  Draws: [9, 13, 11],
+  Slots: [14, 15],
+};
+function Lobby({
+  group,
+  select,
+}: {
+  group: keyof typeof groups;
+  select: (g: keyof typeof groups) => void;
+}) {
   return (
     <main className="lobby">
       <div className="heading">
@@ -38,21 +64,31 @@ function Lobby() {
         <h1>Game Lobby</h1>
         <div className="ornament">♦</div>
       </div>
-      <div className="cards">
-        {games.map(([id, name, desc], i) => (
-          <a href={"#/" + id} key={id}>
-            <img src={import.meta.env.BASE_URL + i + ".webp"} alt="" />
-            <div className="caption">
-              <div>
-                <h2>{name}</h2>
-                <p>{desc}</p>
-              </div>
-              <span>
-                <ArrowRight />
-              </span>
-            </div>
-          </a>
+      <div className="filters">
+        {(Object.keys(groups) as (keyof typeof groups)[]).map((g) => (
+          <button key={g} aria-pressed={group === g} onClick={() => select(g)}>
+            {g}
+          </button>
         ))}
+      </div>
+      <div className="cards" data-group={group}>
+        {games.map(
+          ([id, name, desc], i) =>
+            groups[group].includes(i) && (
+              <a href={"#/" + id} key={id}>
+                <img src={import.meta.env.BASE_URL + i + ".webp"} alt="" />
+                <div className="caption">
+                  <div>
+                    <h2>{name}</h2>
+                    <p>{desc}</p>
+                  </div>
+                  <span>
+                    <ArrowRight />
+                  </span>
+                </div>
+              </a>
+            ),
+        )}
       </div>
       <div className="suits">
         ♠ <i>♥</i> ♣ <i>♦</i>
@@ -61,9 +97,14 @@ function Lobby() {
   );
 }
 function App() {
+  const [group, select] = useState<keyof typeof groups>("All");
   const [idx, go] = useState(route),
     [modal, open] = useState(""),
-    [p, set] = saved("prefs", defaults),
+    [p, set] = saved("prefs", defaults, (stored) => ({
+      ...defaults,
+      ...stored,
+      games: games.map((_, i) => stored.games?.[i] ?? true),
+    })),
     [version, reset] = useState(0),
     [full, screen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -209,11 +250,11 @@ function App() {
               <button onClick={() => open("Game rules")}>Rules</button>
             </div>
             <Suspense fallback={<p>Dealing…</p>}>
-              <Game key={version} />
+              <Game key={idx + "-" + version} index={idx} />
             </Suspense>
           </main>
         ) : (
-          <Lobby />
+          <Lobby group={group} select={select} />
         )}
         <dialog
           ref={dialog}
@@ -240,12 +281,15 @@ function App() {
                   Play with physical chips. Agree on stakes and payouts at home.
                   The optional scoreboard is manual. For entertainment only.
                 </p>
-                {games.map(([, name], i) => (
-                  <details key={name} open={idx === i}>
-                    <summary>{name}</summary>
-                    {rules[i]}
-                  </details>
-                ))}
+                {games.map(
+                  ([, name], i) =>
+                    (idx < 0 || idx === i) && (
+                      <details key={name} open={idx === i}>
+                        <summary>{name}</summary>
+                        {rules[i]}
+                      </details>
+                    ),
+                )}
                 <p>{shortcuts}</p>
               </>
             )}

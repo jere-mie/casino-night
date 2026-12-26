@@ -32,7 +32,7 @@ export function Scoreboard() {
             players: [
               ...players,
               {
-                id: crypto.randomUUID(),
+                id: crypto.getRandomValues(new Uint32Array(4)).join("-"),
                 name: name.trim(),
                 initial,
                 balance: initial,

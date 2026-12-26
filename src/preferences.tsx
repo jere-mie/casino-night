@@ -14,11 +14,11 @@ export function Preferences({
       confirm(
         all
           ? "Delete all Casino Night settings, history, saved wheels and scores?"
-          : "Clear history for all five games?",
+          : "Clear history for all games?",
       )
     ) {
       Object.keys(localStorage)
-        .filter((k) => (all ? k.startsWith("cn:") : /^cn:h\d$/.test(k)))
+        .filter((k) => (all ? k.startsWith("cn:") : /^cn:h\d+$/.test(k)))
         .forEach((k) => localStorage.removeItem(k));
       location.reload();
     }

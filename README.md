@@ -58,6 +58,13 @@ TV mode enlarges play and fades secondary controls after inactivity. Move the po
 - **Horse Racing** draws a weighted finishing order without replacement. Displayed chances use each weight divided by the sum. Decimal returns use the reciprocal, rounded for display.
 - **Dice Table** uses six-sided dice. Craps tracks the pass line point until resolved or the game is left. Custom Dice counts hits at a chosen threshold.
 - **Plinko** integrates gravity and reflections at 180 steps per simulated second. The drop point and randomized launch affect the distribution. Presets change slot labels only. Multiple balls travel independently.
+- **Baccarat**, **Dragon Tiger** and **Casino War** use a freshly shuffled eight-deck shoe per deal. In Casino War a tie offers surrender or a second reveal with three burn cards.
+- **Blackjack** lets the group play one hand, or deal physical hands from a separate deck and reveal the virtual dealer after everyone stands. Aces count as 1 or 11. The dealer stands on soft 17. Shared play supports hit, stand and first-action double.
+- **Higher or Lower** uses a single shuffled deck per run. Aces are high. Ties preserve the streak. Call the next rank or bank the streak before a miss.
+- **Keno** draws 20 balls from 80 without replacement. Use Quick pick, select up to ten numbers on the screen or print tickets. **Bingo** uses 75 balls, a free centre, manual or automatic calls and four printable cards per sheet. Check wins against the called numbers.
+- **The Money Drop** is a five-round chip survival game. Spread 100 chips over at most three of four doors. One uniformly selected door opens per round. Only the remaining chips carry forward.
+- **Greyhound Racing** uses separate names, histories and race cards. Its weighted finish system works like Horse Racing.
+- **Cherry Club** uses three reels and the centre line. **Emerald Vault** uses five reels with three rows and two zigzag lines. Crowns substitute for any gem. Each reel stops independently at one of 12 positions. Returns include the stake. The strips, winning line evaluator and card rules live in `src/party.ts`.
 - **Prize Wheel** uses 1–32 segments with integer weights of 1–999. Save a copy before elimination. Confirm removal after a spin to advance. The last remaining entry wins elimination. Equal mode gives every entry one ticket. Exported JSON has this form.
 
 ```json
@@ -70,6 +77,6 @@ Settings, scores, wheel configurations and bounded histories use browser localSt
 
 React, TypeScript, Vite and Tailwind CSS. The lobby catalog is in `src/data.ts`, hash routing and lazy imports in `src/main.tsx`, and game components in `src/games/`. Shared timing and controls live in `src/shared.tsx`. Random choices use Web Crypto with rejection sampling in `src/logic.ts`. Plinko paths are calculated in `src/plinko.ts` before playback.
 
-The five lobby WebP images were generated for this project using OpenAI image generation. The spade mark, felt texture and game graphics are project-created SVG and CSS. Effects and ambience are synthesized locally with Web Audio in `src/audio.ts`. Speech uses the browser's available voices. No third-party recordings or music are included.
+The 16 lobby WebP images were generated for this project using OpenAI image generation. The spade mark, felt texture and game graphics are project-created SVG and CSS. Effects and ambience are synthesized locally with Web Audio in `src/audio.ts`. Speech uses the browser's available voices. No third-party recordings or music are included.
 
 DM Sans and Cormorant Garamond are locally bundled via Fontsource under the SIL Open Font License. Lucide icons use the ISC and MIT terms in the bundled notice. License texts for fonts, icons, React, React DOM, Scheduler and Tailwind are in [public/licenses](public/licenses/).
