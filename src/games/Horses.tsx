@@ -122,14 +122,10 @@ export default function Horses() {
     run(
       time,
       (t) => {
-        if (beat === -1) {
-          audio.tap(1260, 0.4, 1);
-          audio.noise(p.reduced ? 0.2 : time / p.speed, 680, 0.38);
-        }
+        if (beat === -1 && t < 1) audio.race(((1 - t) * time) / p.speed);
         if (Math.floor(t * time * 5) > beat) {
           beat = Math.floor(t * time * 5);
-          audio.tap(95 + (beat % 3) * 20, 0.3);
-          audio.noise(0.12, 260, 0.5);
+          if (t < 1) audio.hooves(beat);
         }
         const camera = Math.min(t / 0.78, 1) * 2400;
         track
@@ -179,7 +175,7 @@ export default function Horses() {
       () => {
         show(order);
         save([order.map((i) => horses[i]).join(" › "), ...hist].slice(0, 60));
-        audio.noise(2, 1050, 0.46);
+        audio.cheer();
         audio.win(horses[order[0]] + " wins");
       },
       p.count || 3,

@@ -48,10 +48,10 @@ export default function Plinko() {
             `translate(${x} ${y})`,
           );
           if (!p.reduced && path.slice(last[i] + 1, j + 1).some((f) => f.hit))
-            audio.tap(550 + y, 0.1);
+            audio.peg(y, n);
           last[i] = j;
           if (j === path.length - 1) {
-            audio.tap(240);
+            audio.land(n);
             boxes.current!.children[slot].firstElementChild!.setAttribute(
               "fill",
               "#ffda79",

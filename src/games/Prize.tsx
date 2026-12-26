@@ -87,8 +87,7 @@ export default function Prize() {
         if (at !== last) {
           last = at;
           hit = t;
-          audio.tap(470, 0.28);
-          audio.noise(0.06, 3200, 0.26);
+          audio.pointer(t);
         }
         pin.current?.setAttribute(
           "transform",

@@ -470,14 +470,15 @@ details {
 }
 .tray {
   display: grid;
-  gap: 3vw;
-  perspective: 1400px;
-  width: 90%;
+  /* A tumbling cube can project up to sqrt(3) times its edge. */
+  --s: min(15vh, (100cqw - 3.5em) / (1.9 * var(--columns)));
+  gap: calc(0.9 * var(--s));
+  grid-template-columns: repeat(var(--columns), var(--s));
+  width: 100%;
   justify-content: center;
-  padding: 6vh 0;
+  padding: calc(1.5em + 0.94 * var(--s)) 0 calc(1.5em + 0.5 * var(--s));
 }
 .cube {
-  --s: min(15vh, 13vw);
   position: relative;
   width: var(--s);
   height: var(--s);
@@ -510,14 +511,6 @@ details {
   background: #ba1327;
   width: 98%;
   height: 98%;
-}
-@media (max-width: 850px) {
-  .cube {
-    --s: 19vw;
-  }
-  .tray {
-    gap: 7vw;
-  }
 }
 .tv {
   font-size: 1.18rem;
@@ -561,7 +554,9 @@ details {
   }
 }
 .diceFelt {
+  container-type: inline-size;
   display: grid;
+  grid-template-columns: 100%;
   place-items: center;
   width: 98%;
   min-height: 51vh;
@@ -587,8 +582,8 @@ details {
 .face:nth-child(n + 2) {
   background: linear-gradient(130deg, #fcf3e0, #dbbe98);
 }
-.tv .cube {
-  --s: min(18vh, 14vw);
+.tv .tray {
+  --s: min(18vh, (100cqw - 3.5em) / (1.9 * var(--columns)));
 }
 aside {
   overflow-wrap: anywhere;
@@ -598,11 +593,9 @@ aside {
     min-height: 38vh;
     border-radius: 12vw;
   }
-  .tray {
-    gap: 4vw;
-  }
-  .tv .cube {
-    --s: 19vw;
+  .tray,
+  .tv .tray {
+    --s: min(14vh, (100cqw - 3.5em) / (1.9 * var(--columns)));
   }
 }
 @media (orientation: landscape) and (max-height: 560px) {
@@ -624,10 +617,7 @@ aside {
   .tv .stage > svg {
     max-height: 81dvh;
   }
-  .cube,
-  .tv .cube {
-    --s: 10vw;
-  }
+
   .diceFelt {
     min-height: 65vh;
   }

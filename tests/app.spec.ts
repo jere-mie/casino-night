@@ -225,3 +225,70 @@ test("mute silences active Web Audio buses and restores levels", async ({
   await page.keyboard.press("m");
   await expect.poll(levels).toEqual(current);
 });
+
+test("tumbling dice keep their distance on mobile", async ({ page }, info) => {
+  await page.goto("./#/dice");
+  const count = page.getByRole("slider");
+  for (const [width, height, n] of [
+    [320, 640, 6],
+    [390, 844, 2],
+    [844, 390, 4],
+    [430, 932, 5],
+    [375, 812, 3],
+    [390, 844, 1],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await count.focus();
+    await page.keyboard.press("Home");
+    for (let i = 1; i < n; i++) await page.keyboard.press("ArrowRight");
+    await expect(page.locator(".cube")).toHaveCount(n);
+    await page.locator("[data-play]").click();
+    const checking = page.evaluate(async () => {
+      let minGap = Infinity,
+        frames = 0;
+      const tray = document.querySelector(".diceFelt")!.getBoundingClientRect();
+      do {
+        await new Promise(requestAnimationFrame);
+        frames++;
+        const dice = Array.from(document.querySelectorAll(".cube"), (cube) => {
+          const sides = Array.from(cube.children, (f) =>
+            f.getBoundingClientRect(),
+          );
+          return {
+            left: Math.min(...sides.map((f) => f.left)),
+            right: Math.max(...sides.map((f) => f.right)),
+            top: Math.min(...sides.map((f) => f.top)),
+            bottom: Math.max(...sides.map((f) => f.bottom)),
+          };
+        });
+        for (const [i, a] of dice.entries()) {
+          minGap = Math.min(
+            minGap,
+            a.left - tray.left,
+            tray.right - a.right,
+            a.top - tray.top,
+            tray.bottom - a.bottom,
+          );
+          for (const b of dice.slice(i + 1))
+            minGap = Math.min(
+              minGap,
+              Math.max(
+                a.left - b.right,
+                b.left - a.right,
+                a.top - b.bottom,
+                b.top - a.bottom,
+              ),
+            );
+        }
+      } while (document.querySelector("[data-play]:disabled"));
+      return { minGap, frames };
+    });
+    await page.waitForTimeout(400);
+    await page
+      .locator(".diceFelt")
+      .screenshot({ path: info.outputPath("dice-" + n + ".png") });
+    const { minGap, frames } = await checking;
+    expect(frames).toBeGreaterThan(4);
+    expect(minGap).toBeGreaterThan(3);
+  }
+});

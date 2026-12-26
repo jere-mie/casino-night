@@ -193,17 +193,15 @@ export default function Roulette() {
           `rotate(${a}) translate(0 ${-r})`,
         );
         if (prev < 0 && t < 0.83) {
-          audio.noise(((1 - t) * time) / p.speed, 520, 0.32);
-          audio.noise(((0.86 - t) * time) / p.speed, 1850, 0.09);
+          audio.rolling(((1 - t) * time) / p.speed);
         }
         if (Math.floor(w / 15) !== prev && t < 0.83) {
           prev = Math.floor(w / 15);
-          audio.tap(170, 0.06);
+          audio.bearing();
         }
         if (drop > 0 && Math.floor(drop * 5) !== hit) {
           hit = Math.floor(drop * 5);
-          audio.tap(940 - hit * 80, 0.3);
-          audio.noise(0.05, 2600, 0.21);
+          audio.pocket(hit);
         }
       },
       () => {

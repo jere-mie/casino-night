@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { Action, Table, Range, History, saved, useRound } from "../shared";
 import { random, diceResult } from "../logic";
 import { audio } from "../audio";
@@ -50,15 +50,15 @@ export default function Dice() {
     run(
       2,
       (t) => {
-        if (beat < 0) audio.noise(0.8, 3500, 0.4);
-        if (Math.floor(t * 4) > beat) {
-          beat = Math.floor(t * 4);
-          audio.tap(122 + beat * 28, 0.38);
-          audio.noise(0.16, 1150, 0.4);
+        const progress = 1 - (1 - t) ** 2;
+        const contact = Math.floor(progress * 4);
+        if (contact > beat) {
+          beat = contact;
+          audio.dice(contact, n);
         }
         v.forEach((value, i) => {
           const el = tray.current!.children[i] as HTMLElement;
-          el.style.transform = rotate(value, 1 - (1 - t) ** 2, i, out[i] ?? 1);
+          el.style.transform = rotate(value, progress, i, out[i] ?? 1);
         });
       },
       () => {
@@ -77,7 +77,7 @@ export default function Dice() {
             ...hist,
           ].slice(0, 100),
         );
-        audio.win(result.label);
+        audio.announce(result.label);
       },
     );
   }
@@ -149,7 +149,7 @@ export default function Dice() {
         <div
           ref={tray}
           className="tray"
-          style={{ gridTemplateColumns: "repeat(" + Math.min(n, 3) + ",auto)" }}
+          style={{ "--columns": n === 4 ? 2 : Math.min(n, 3) } as CSSProperties}
         >
           {Array.from({ length: n }, (_, i) => (
             <div
