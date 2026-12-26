@@ -37,7 +37,7 @@ npm run e2e
 3. Push to `main` or run **Publish Casino Night** in Actions. The workflow uses npm ci, ESLint, Node tests, TypeScript and Vite, then deploys `dist/`.
 4. Open [the configured project URL](https://jere-mie.github.io/casino-night/) after a successful deploy. For another owner substitute their GitHub username.
 
-Vite uses `/casino-night/` as its base. Routes such as `#/roulette` work without server redirects. The production build generates a scoped service worker from the output files and a content hash. Visit online once and allow installation to finish before going offline. The worker caches every game, including unopened games. Close all project tabs and reopen to activate an installed update. Preferences and game data survive cache changes.
+Local builds use `/casino-night/` as their base. The Pages workflow sets `PAGES_BASE=./` so assets and the offline worker also load at [casino.zxcv.fyi](https://casino.zxcv.fyi/). Routes such as `#/roulette` work without server redirects. The production build generates a scoped service worker from the output files and a content hash. Visit online once and allow installation to finish before going offline. The worker caches every game, including unopened games. Close all project tabs and reopen to activate an installed update. Preferences and game data survive cache changes.
 
 ## Hosting a night
 
