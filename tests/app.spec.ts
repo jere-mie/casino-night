@@ -327,7 +327,27 @@ test("roulette carries the ball between rounds and pauses on reduced motion", as
   await page.getByRole("slider").first().press("Home");
   for (const type of ["0", "0", "1"]) {
     await page.getByLabel("Wheel type").selectOption(type);
+    // Halfway through the idle turn, any shift of the pivot is most visible.
+    await rotor.evaluate((el) => {
+      el.getAnimations()[0].currentTime = 13500;
+    });
     await page.locator("[data-play]").click();
+    const peakOffset = await rotor.evaluate(async (el) => {
+      const hub = el.querySelector("g")!;
+      const rim = el.closest("svg")!;
+      let peak = 0;
+      do {
+        await new Promise(requestAnimationFrame);
+        const center = hub.getScreenCTM()!,
+          fixed = rim.getScreenCTM()!;
+        peak = Math.max(
+          peak,
+          Math.hypot(center.e - fixed.e, center.f - fixed.f),
+        );
+      } while (document.querySelector("[data-play]:disabled"));
+      return peak;
+    });
+    expect(peakOffset).toBeLessThan(0.5);
     await expect(page.locator("[data-play]")).toBeEnabled({ timeout: 10000 });
     const win = await page.locator(".result .pocket").innerText();
     await verifyPocket(page, win);

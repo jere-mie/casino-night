@@ -339,8 +339,9 @@ details {
   z-index: 5;
 }
 .roulette-drift {
-  transform-origin: center;
-  transform-box: fill-box;
+  /* The hub is at SVG (0, 0). The ball changes the group's bounds mid-spin. */
+  transform-box: view-box;
+  transform-origin: 0 0;
   animation: roulette-turn 30s linear infinite;
 }
 @keyframes roulette-turn {
